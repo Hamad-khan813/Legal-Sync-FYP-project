@@ -27,16 +27,17 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    _AdminHomeTab(),
-    AdminUserManagementScreen(),
-    AdminCasesScreen(),
-    AdminSettingsScreen(),
-  ];
+  late final List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
+    _screens = const [
+      _AdminHomeTab(),
+      AdminUserManagementScreen(),
+      AdminCasesScreen(),
+      AdminSettingsScreen(),
+    ];
     _ensureAdminAuth();
   }
 

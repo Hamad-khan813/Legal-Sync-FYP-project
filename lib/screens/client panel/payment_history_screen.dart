@@ -1,0 +1,6 @@
+import 'package:flutter/material.dart';
+class PaymentHistoryScreen extends StatelessWidget {
+  const PaymentHistoryScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Center(child: Text('Payment History')));
+}

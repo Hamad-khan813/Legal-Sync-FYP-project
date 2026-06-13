@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../model/hearing_Model.dart';
@@ -96,7 +97,7 @@ class HearingStateNotifier
     try {
       await _service.triggerReminders();
     } catch (e) {
-      print('Error triggering reminders: $e');
+      AppLogger.debug('Error triggering reminders: $e');
     }
   }
 
@@ -120,7 +121,7 @@ class HearingStateNotifier
       return await _service.sendManualReminder(
           hearing: hearing, clientId: clientId);
     } catch (e) {
-      print('Error sending manual reminder: $e');
+      AppLogger.debug('Error sending manual reminder: $e');
       return false;
     }
   }

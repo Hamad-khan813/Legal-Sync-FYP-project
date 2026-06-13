@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/leave_Model.dart';
 
@@ -14,7 +15,7 @@ class LeaveService {
           .doc(leave.leaveId)
           .set(leave.toJson());
     } catch (e) {
-      print('Error adding leave: $e');
+      AppLogger.debug('Error adding leave: $e');
       rethrow;
     }
   }
@@ -28,7 +29,7 @@ class LeaveService {
       }
       return null;
     } catch (e) {
-      print('Error getting leave: $e');
+      AppLogger.debug('Error getting leave: $e');
       return null;
     }
   }
@@ -38,7 +39,7 @@ class LeaveService {
     try {
       await _firestore.collection(_collection).doc(leaveId).update(data);
     } catch (e) {
-      print('Error updating leave: $e');
+      AppLogger.debug('Error updating leave: $e');
       rethrow;
     }
   }
@@ -48,7 +49,7 @@ class LeaveService {
     try {
       await _firestore.collection(_collection).doc(leaveId).delete();
     } catch (e) {
-      print('Error deleting leave: $e');
+      AppLogger.debug('Error deleting leave: $e');
       rethrow;
     }
   }
@@ -67,7 +68,7 @@ class LeaveService {
       leaves.sort((a, b) => b.startDate.compareTo(a.startDate)); // Newest first
       return leaves;
     } catch (e) {
-      print('Error getting leaves: $e');
+      AppLogger.debug('Error getting leaves: $e');
       return [];
     }
   }
@@ -101,7 +102,7 @@ class LeaveService {
       leaves.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return leaves;
     } catch (e) {
-      print('Error getting pending leaves: $e');
+      AppLogger.debug('Error getting pending leaves: $e');
       return [];
     }
   }
@@ -130,7 +131,7 @@ class LeaveService {
         'approvedDate': Timestamp.now(),
       });
     } catch (e) {
-      print('Error approving leave: $e');
+      AppLogger.debug('Error approving leave: $e');
       rethrow;
     }
   }
@@ -143,7 +144,7 @@ class LeaveService {
         'notes': reason,
       });
     } catch (e) {
-      print('Error rejecting leave: $e');
+      AppLogger.debug('Error rejecting leave: $e');
       rethrow;
     }
   }
@@ -162,7 +163,7 @@ class LeaveService {
         return DateRange(start: leave.startDate, end: leave.endDate);
       }).toList();
     } catch (e) {
-      print('Error getting approved leave dates: $e');
+      AppLogger.debug('Error getting approved leave dates: $e');
       return [];
     }
   }
@@ -184,7 +185,7 @@ class LeaveService {
       }
       return false;
     } catch (e) {
-      print('Error checking leave: $e');
+      AppLogger.debug('Error checking leave: $e');
       return false;
     }
   }
@@ -234,7 +235,7 @@ class LeaveService {
         trainingDays: trainingDays,
       );
     } catch (e) {
-      print('Error getting leave stats: $e');
+      AppLogger.debug('Error getting leave stats: $e');
       return LeaveStats(
         totalDays: 0,
         vacationDays: 0,
@@ -262,7 +263,7 @@ class LeaveService {
       leaves.sort((a, b) => a.startDate.compareTo(b.startDate));
       return leaves;
     } catch (e) {
-      print('Error getting upcoming leaves: $e');
+      AppLogger.debug('Error getting upcoming leaves: $e');
       return [];
     }
   }

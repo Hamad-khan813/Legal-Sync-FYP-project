@@ -34,7 +34,7 @@ void main() async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     
     // Register background message handler
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    // FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     
     AppLogger.info('Firebase initialized successfully', tag: 'Startup');
     // Initialize Notification Service (FCM + Local Notifications)

@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -22,7 +23,7 @@ class FileHelper {
       }
       return null;
     } catch (e) {
-      print('Error picking file: $e');
+      AppLogger.debug('Error picking file: $e');
       return null;
     }
   }
@@ -43,7 +44,7 @@ class FileHelper {
       }
       return [];
     } catch (e) {
-      print('Error picking files: $e');
+      AppLogger.debug('Error picking files: $e');
       return [];
     }
   }
@@ -60,14 +61,14 @@ class FileHelper {
         final file = File(pickedFile.path);
         // Check size
         if (!isValidFileSize(file, maxImageSize)) {
-          print('Image too large. Max size: 10 MB');
+          AppLogger.debug('Image too large. Max size: 10 MB');
           return null;
         }
         return file;
       }
       return null;
     } catch (e) {
-      print('Error picking image: $e');
+      AppLogger.debug('Error picking image: $e');
       return null;
     }
   }

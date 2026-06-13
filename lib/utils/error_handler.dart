@@ -1,3 +1,5 @@
+library;
+import 'package:legal_sync/utils/error_handler.dart';
 /// 🔹 Centralized Error Handling & Logging for Legal Sync
 ///
 /// This utility provides:
@@ -6,7 +8,6 @@
 /// - Analytics integration hooks
 /// - User-friendly error messages
 /// - Stack trace capture for debugging
-library;
 
 import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';

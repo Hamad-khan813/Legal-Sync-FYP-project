@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:legal_sync/model/payment_transaction_Model.dart';
 
@@ -43,7 +44,7 @@ class PaymentService {
         });
       }
     } catch (e) {
-      print('Error recording payment: $e');
+      AppLogger.debug('Error recording payment: $e');
       rethrow;
     }
   }

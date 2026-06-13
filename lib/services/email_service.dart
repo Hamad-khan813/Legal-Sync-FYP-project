@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
@@ -49,15 +50,15 @@ class EmailService {
       if (response.statusCode == 200) {
         final result = jsonDecode(response.body);
         if (result['success'] == true) {
-          print('✅ Email sent successfully to $to');
+          AppLogger.debug('✅ Email sent successfully to $to');
           return true;
         }
       }
 
-      print('❌ Failed to send email: ${response.statusCode}');
+      AppLogger.debug('❌ Failed to send email: ${response.statusCode}');
       return false;
     } catch (e) {
-      print('❌ Error sending email: $e');
+      AppLogger.debug('❌ Error sending email: $e');
       return false;
     }
   }
@@ -191,9 +192,9 @@ class EmailService {
           'html': _generateLoginSuccessHtml(email, name),
         },
       );
-      print('✅ Login email sent to $email');
+      AppLogger.debug('✅ Login email sent to $email');
     } catch (e) {
-      print('❌ Failed to send login email: $e');
+      AppLogger.debug('❌ Failed to send login email: $e');
     }
   }
 
@@ -217,9 +218,9 @@ class EmailService {
           'html': _generateWelcomeHtml(email, name, isLawyer),
         },
       );
-      print('✅ Welcome email sent to $email');
+      AppLogger.debug('✅ Welcome email sent to $email');
     } catch (e) {
-      print('❌ Failed to send welcome email: $e');
+      AppLogger.debug('❌ Failed to send welcome email: $e');
     }
   }
 
@@ -259,9 +260,9 @@ class EmailService {
           ),
         },
       );
-      print('✅ Hearing email sent to $toEmail');
+      AppLogger.debug('✅ Hearing email sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send hearing email: $e');
+      AppLogger.debug('❌ Failed to send hearing email: $e');
     }
   }
 
@@ -276,9 +277,9 @@ class EmailService {
         'send-email',
         body: {'to': to, 'subject': subject, 'html': htmlContent},
       );
-      print('✅ Professional email sent to $to');
+      AppLogger.debug('✅ Professional email sent to $to');
     } catch (e) {
-      print('❌ Failed to send professional email: $e');
+      AppLogger.debug('❌ Failed to send professional email: $e');
     }
   }
 
@@ -299,9 +300,9 @@ class EmailService {
           'scheduled_at': scheduledAt.toIso8601String(),
         },
       );
-      print('✅ Scheduled email sent to $to');
+      AppLogger.debug('✅ Scheduled email sent to $to');
     } catch (e) {
-      print('⚠️ Resend failed: $e');
+      AppLogger.debug('⚠️ Resend failed: $e');
       try {
         await _firestore.collection(_mailCollection).add({
           'to': to,
@@ -312,9 +313,9 @@ class EmailService {
           },
           'createdAt': FieldValue.serverTimestamp(),
         });
-        print('✅ Email queued in Firebase');
+        AppLogger.debug('✅ Email queued in Firebase');
       } catch (firebaseError) {
-        print('❌ Failed: $firebaseError');
+        AppLogger.debug('❌ Failed: $firebaseError');
       }
     }
   }
@@ -346,9 +347,9 @@ class EmailService {
         subject: '📄 Invoice $invoiceNumber - Professional Services',
         htmlContent: htmlContent,
       );
-      print('✅ Invoice email sent to $toEmail');
+      AppLogger.debug('✅ Invoice email sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send invoice email: $e');
+      AppLogger.debug('❌ Failed to send invoice email: $e');
     }
   }
 
@@ -372,9 +373,9 @@ class EmailService {
         subject: '⏰ Payment Reminder - Invoice $invoiceNumber',
         htmlContent: htmlContent,
       );
-      print('✅ Invoice reminder sent to $toEmail');
+      AppLogger.debug('✅ Invoice reminder sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send invoice reminder: $e');
+      AppLogger.debug('❌ Failed to send invoice reminder: $e');
     }
   }
 
@@ -402,9 +403,9 @@ class EmailService {
         subject: 'Case Update: $caseTitle',
         htmlContent: htmlContent,
       );
-      print('✅ Case update email sent to $toEmail');
+      AppLogger.debug('✅ Case update email sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send case update email: $e');
+      AppLogger.debug('❌ Failed to send case update email: $e');
     }
   }
 
@@ -434,9 +435,9 @@ class EmailService {
         subject: '⚠️ Hearing Date Updated - $caseTitle',
         htmlContent: htmlContent,
       );
-      print('✅ Hearing reminder email sent to $toEmail');
+      AppLogger.debug('✅ Hearing reminder email sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send hearing reminder email: $e');
+      AppLogger.debug('❌ Failed to send hearing reminder email: $e');
     }
   }
 
@@ -452,9 +453,9 @@ class EmailService {
         subject: '🔐 New Login to LegalSync',
         htmlContent: htmlContent,
       );
-      print('✅ Login notification sent to $toEmail');
+      AppLogger.debug('✅ Login notification sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send login notification: $e');
+      AppLogger.debug('❌ Failed to send login notification: $e');
     }
   }
 
@@ -484,9 +485,9 @@ class EmailService {
         subject: subject,
         htmlContent: htmlContent,
       );
-      print('✅ Billing notification sent to $toEmail');
+      AppLogger.debug('✅ Billing notification sent to $toEmail');
     } catch (e) {
-      print('❌ Failed to send billing notification: $e');
+      AppLogger.debug('❌ Failed to send billing notification: $e');
     }
   }
 

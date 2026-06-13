@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'dart:io';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -37,7 +38,7 @@ class VerificationService {
       // If at least 2 key terms are found, we consider it likely a valid card
       return matchCount >= 2;
     } catch (e) {
-      print('Verification Error: $e');
+      AppLogger.debug('Verification Error: $e');
       return false;
     }
   }

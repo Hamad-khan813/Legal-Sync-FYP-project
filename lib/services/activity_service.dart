@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:legal_sync/model/activity_model.dart';
 
@@ -33,7 +34,7 @@ class ActivityService {
           .doc(id)
           .set(activity.toJson());
     } catch (e) {
-      print('🔥 Error logging activity: $e');
+      AppLogger.debug('🔥 Error logging activity: $e');
     }
   }
 
