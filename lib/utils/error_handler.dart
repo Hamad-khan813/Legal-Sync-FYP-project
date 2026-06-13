@@ -1,5 +1,4 @@
 library;
-import 'package:legal_sync/utils/error_handler.dart';
 /// 🔹 Centralized Error Handling & Logging for Legal Sync
 ///
 /// This utility provides:

@@ -13,7 +13,6 @@ import 'utils/cache_manager.dart';
 import 'utils/security_manager.dart';
 import 'utils/analytics_manager.dart';
 import 'screens/splash_screen.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'services/notification_service.dart';
 import 'widgets/notification_listener_wrapper.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../model/ai_case_prediction_model.dart';
+import '../model/ai_case_prediction_Model.dart';
 import '../services/ai_case_prediction_service.dart';
 
 

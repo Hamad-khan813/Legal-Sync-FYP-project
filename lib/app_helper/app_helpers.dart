@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:legal_sync/model/admin_model.dart';
+import 'package:legal_sync/model/admin_Model.dart';
 import 'package:legal_sync/model/appoinment_model.dart';
 import 'package:legal_sync/model/review_Model.dart';
 

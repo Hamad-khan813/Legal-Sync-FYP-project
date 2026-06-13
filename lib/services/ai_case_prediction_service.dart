@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:legal_sync/model/ai_case_prediction_model.dart';
+import 'package:legal_sync/model/ai_case_prediction_Model.dart';
 
 class AICasePredictionService {
   final FirebaseFirestore _firestore;
