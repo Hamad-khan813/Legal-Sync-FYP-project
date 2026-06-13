@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:legal_sync/model/lawyer_Model.dart';
 import 'package:legal_sync/services/email_service.dart';
@@ -270,8 +271,8 @@ class LawyerService {
         'winRatio': winRatio,
       });
 
-      print('✅ Case statistics updated for lawyer $lawyerId');
-      print(
+      AppLogger.debug('✅ Case statistics updated for lawyer $lawyerId');
+      AppLogger.debug(
         '   Total: $casesTotal | Won: $casesWon | Lost: $casesLost | Settled: $casesSettled | Win Ratio: ${winRatio.toStringAsFixed(1)}%',
       );
     } catch (e) {

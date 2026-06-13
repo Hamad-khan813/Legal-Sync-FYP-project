@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -341,7 +342,7 @@ class _AddHearingScreenState extends ConsumerState<AddHearingScreen> {
           await ref.read(caseServiceProvider).updateCaseStatus(_selectedCaseId!, 'in_progress');
         }
       } catch (e) {
-        print('Error updating case status: $e');
+        AppLogger.debug('Error updating case status: $e');
       }
 
       // ✅ Send hearing notification emails
@@ -415,7 +416,7 @@ class _AddHearingScreenState extends ConsumerState<AddHearingScreen> {
           );
         }
       } catch (emailError) {
-        print('⚠️ Warning: Email sending failed: $emailError');
+        AppLogger.debug('⚠️ Warning: Email sending failed: $emailError');
         // Continue even if email fails
       }
 

@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:io';
@@ -150,7 +151,7 @@ class CaseService {
         }
       }
     } catch (e) {
-      print('⚠️ Case updated but email notification failed: $e');
+      AppLogger.debug('⚠️ Case updated but email notification failed: $e');
       // Don't throw - case was updated successfully even if email failed
     }
   }
@@ -498,12 +499,12 @@ class CaseService {
     String? lawyerId,
   }) async {
     try {
-      print('🚀 Starting case completion workflow for Case: $caseId');
-      // Get case data
-      final caseDoc = await _firestore
-          .collection(_collection)
-          .doc(caseId)
-          .get();
+      AppLogger.info('Starting case completion workflow for Case: $caseId', tag: 'CaseService');
+
+      // 1. Fetch all required data in parallel to avoid N+1 and sequential waits
+      final caseDocFuture = _firestore.collection(_collection).doc(caseId).get();
+
+      final caseDoc = await caseDocFuture;
       if (!caseDoc.exists) throw Exception('Case not found');
 
       final caseData = caseDoc.data() as Map<String, dynamic>;
@@ -511,7 +512,21 @@ class CaseService {
       final lawyerIdVal = lawyerId ?? (caseData['lawyerId'] as String?);
       final caseTitle = caseData['title'] as String? ?? 'Your Case';
 
-      // Update case with outcome
+      // Fetch Lawyer and Client models in parallel
+      final lawyerService = LawyerService();
+
+      final results = await Future.wait([
+        if (lawyerIdVal != null) lawyerService.getLawyerById(lawyerIdVal) else Future.value(null),
+        if (clientId.isNotEmpty) _firestore.collection('users').doc(clientId).get() else Future.value(null),
+      ]);
+
+      final lawyerModel = results[0] as dynamic; // Could be LawyerModel or null
+      final clientDoc = results[1] as DocumentSnapshot<Map<String, dynamic>>?;
+      final clientModel = clientDoc != null && clientDoc.exists
+          ? ClientModel.fromJson(clientDoc.data()!)
+          : null;
+
+      // 2. Update case with outcome
       await _firestore.collection(_collection).doc(caseId).update({
         'status': 'completed',
         'caseOutcome': outcome,
@@ -519,27 +534,9 @@ class CaseService {
         'completedAt': Timestamp.now(),
         'updatedAt': Timestamp.now(),
       });
-      print('✅ Case status updated to completed');
+      AppLogger.info('Case status updated to completed', tag: 'CaseService');
 
-      // Fetch Models for PDF and communications
-      final lawyerService = LawyerService();
-      final lawyerModel = lawyerIdVal != null
-          ? await lawyerService.getLawyerById(lawyerIdVal)
-          : null;
-
-      // Fetch Client Model
-      ClientModel? clientModel;
-      if (clientId.isNotEmpty) {
-        final clientDoc = await _firestore
-            .collection('users')
-            .doc(clientId)
-            .get();
-        if (clientDoc.exists) {
-          clientModel = ClientModel.fromJson(clientDoc.data()!);
-        }
-      }
-
-      // 1. Send Outcome Notifications (Email)
+      // 3. Send Outcome Notifications (Email)
       if (clientModel != null) {
         if (clientModel.email.isNotEmpty) {
           unawaited(
@@ -582,14 +579,14 @@ class CaseService {
             outcome: outcome,
           );
         } catch (e) {
-          print('⚠️ Failed to update lawyer statistics: $e');
+          AppLogger.debug('⚠️ Failed to update lawyer statistics: $e');
         }
       }
 
       // 3. Generate Professional PDF Invoice automatically (Feature 3)
       if (lawyerModel != null && clientModel != null) {
         try {
-          print('📑 Generating automated Professional PDF invoice...');
+          AppLogger.debug('📑 Generating automated Professional PDF invoice...');
           final currentCase = CaseModel.fromJson({
             ...caseData,
             'caseId': caseId,
@@ -609,10 +606,10 @@ class CaseService {
           );
 
           if (pdfUrl != null) {
-            print('✅ Professional Invoice PDF generated and uploaded: $pdfUrl');
+            AppLogger.debug('✅ Professional Invoice PDF generated and uploaded: $pdfUrl');
           }
         } catch (e) {
-          print('⚠️ Failed to generate automated PDF invoice: $e');
+          AppLogger.debug('⚠️ Failed to generate automated PDF invoice: $e');
         }
       }
 
@@ -624,14 +621,14 @@ class CaseService {
             body: 'Outcome: $outcome. View details and invoice in your portal.',
             payload: caseId,
           );
-          print('✅ Push notification triggered');
+          AppLogger.debug('✅ Push notification triggered');
         }
       } catch (e) {
-        print('⚠️ Failed to send push notification: $e');
+        AppLogger.debug('⚠️ Failed to send push notification: $e');
       }
-      print('🏁 Case completion workflow finished for $caseId');
+      AppLogger.debug('🏁 Case completion workflow finished for $caseId');
     } catch (e) {
-      print('❌ Error in case completion workflow: $e');
+      AppLogger.debug('❌ Error in case completion workflow: $e');
       throw Exception('Failed to complete case: $e');
     }
   }
@@ -729,7 +726,7 @@ class CaseService {
 
       return hearings.isNotEmpty && completedHearings == hearings.length;
     } catch (e) {
-      print('❌ Error checking case completion: $e');
+      AppLogger.debug('❌ Error checking case completion: $e');
       return false;
     }
   }
@@ -851,12 +848,17 @@ class CaseService {
         htmlContent: htmlContent,
       );
     } catch (e) {
-      print('⚠️ Failed to send case completion email: $e');
+      AppLogger.debug('⚠️ Failed to send case completion email: $e');
     }
   }
 
-  Stream<List<CaseModel>> _getCasesStream(Query query) {
-    return query.snapshots().map(
+  Stream<List<CaseModel>> _getCasesStream(Query query, {int limit = 20, DocumentSnapshot? startAfter}) {
+    Query paginatedQuery = query.orderBy('createdAt', descending: true).limit(limit);
+    if (startAfter != null) {
+      paginatedQuery = paginatedQuery.startAfterDocument(startAfter);
+    }
+
+    return paginatedQuery.snapshots().map(
       (snapshot) =>
           snapshot.docs
               .map(
@@ -866,9 +868,6 @@ class CaseService {
                 }),
               )
               .toList()
-            ..sort(
-              (a, b) => b.createdAt.compareTo(a.createdAt),
-            ), // Newest first
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -47,7 +48,7 @@ class SupabaseService {
 
       await _supabase.storage.from(_bucketName).remove([storagePath]);
     } catch (e) {
-      print('Warning: Failed to delete file from Supabase: $e');
+      AppLogger.debug('Warning: Failed to delete file from Supabase: $e');
     }
   }
 }

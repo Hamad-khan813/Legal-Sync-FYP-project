@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:legal_sync/model/case_Model.dart';
 import 'package:legal_sync/model/client_Model.dart';
@@ -23,7 +24,7 @@ class ClientService {
 
       return "success";
     } catch (e) {
-      print("Error in addOrUpdateClient: $e");
+      AppLogger.debug("Error in addOrUpdateClient: $e");
       return "Failed to add/update client: $e";
     }
   }
@@ -38,7 +39,7 @@ class ClientService {
         'clientId': doc.id,
       });
     } catch (e) {
-      print("Error in getClientById: $e");
+      AppLogger.debug("Error in getClientById: $e");
       return null;
     }
   }
@@ -84,7 +85,7 @@ class ClientService {
       await _firestore.collection(_collection).doc(clientId).update(data);
       return "success";
     } catch (e) {
-      print("Error in updateClient: $e");
+      AppLogger.debug("Error in updateClient: $e");
       return "Failed to update client: $e";
     }
   }
@@ -107,7 +108,7 @@ class ClientService {
 
       return "success";
     } catch (e) {
-      print("Error in deleteClient: $e");
+      AppLogger.debug("Error in deleteClient: $e");
       return "Failed to delete client: $e";
     }
   }
@@ -133,7 +134,7 @@ class ClientService {
 
       return "success";
     } catch (e) {
-      print("Error in bookLawyer: $e");
+      AppLogger.debug("Error in bookLawyer: $e");
       return "Failed to book lawyer: $e";
     }
   }
@@ -149,7 +150,7 @@ class ClientService {
       });
       return "success";
     } catch (e) {
-      print("Error in unbookLawyer: $e");
+      AppLogger.debug("Error in unbookLawyer: $e");
       return "Failed to unbook lawyer: $e";
     }
   }
@@ -173,7 +174,7 @@ class ClientService {
 
       return "success";
     } catch (e) {
-      print("Error in createCase: $e");
+      AppLogger.debug("Error in createCase: $e");
       return "Failed to create case: $e";
     }
   }
@@ -208,7 +209,7 @@ class ClientService {
         'caseId': doc.id,
       });
     } catch (e) {
-      print("Error in getCaseById: $e");
+      AppLogger.debug("Error in getCaseById: $e");
       return null;
     }
   }
@@ -222,7 +223,7 @@ class ClientService {
       await _firestore.collection('cases').doc(caseId).update(data);
       return "success";
     } catch (e) {
-      print("Error in updateCase: $e");
+      AppLogger.debug("Error in updateCase: $e");
       return "Failed to update case: $e";
     }
   }
@@ -240,7 +241,7 @@ class ClientService {
 
       return "success";
     } catch (e) {
-      print("Error in deleteCase: $e");
+      AppLogger.debug("Error in deleteCase: $e");
       return "Failed to delete case: $e";
     }
   }

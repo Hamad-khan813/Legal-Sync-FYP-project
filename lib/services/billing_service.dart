@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/billing_Model.dart';
 import '../model/payment_transaction_Model.dart';
@@ -16,7 +17,7 @@ class BillingService {
           .doc(billing.billingId)
           .set(billing.toJson());
     } catch (e) {
-      print('Error creating billing: $e');
+      AppLogger.debug('Error creating billing: $e');
       rethrow;
     }
   }
@@ -30,7 +31,7 @@ class BillingService {
       }
       return null;
     } catch (e) {
-      print('Error getting billing: $e');
+      AppLogger.debug('Error getting billing: $e');
       return null;
     }
   }
@@ -49,7 +50,7 @@ class BillingService {
       }
       return null;
     } catch (e) {
-      print('Error getting client billing: $e');
+      AppLogger.debug('Error getting client billing: $e');
       return null;
     }
   }
@@ -62,7 +63,7 @@ class BillingService {
     try {
       await _firestore.collection(_collection).doc(billingId).update(data);
     } catch (e) {
-      print('Error updating billing: $e');
+      AppLogger.debug('Error updating billing: $e');
       rethrow;
     }
   }
@@ -82,7 +83,7 @@ class BillingService {
         'status': newBalance <= 0 ? 'paid' : 'active',
       });
     } catch (e) {
-      print('Error recording payment: $e');
+      AppLogger.debug('Error recording payment: $e');
       rethrow;
     }
   }
@@ -105,7 +106,7 @@ class BillingService {
         'balance': (billing.totalBilled + amount) - billing.totalPaid,
       });
     } catch (e) {
-      print('Error adding invoice: $e');
+      AppLogger.debug('Error adding invoice: $e');
       rethrow;
     }
   }
@@ -130,7 +131,7 @@ class BillingService {
         'balance': (billing.totalBilled - amount) - billing.totalPaid,
       });
     } catch (e) {
-      print('Error removing invoice: $e');
+      AppLogger.debug('Error removing invoice: $e');
       rethrow;
     }
   }
@@ -153,7 +154,7 @@ class BillingService {
       );
       return docs;
     } catch (e) {
-      print('Error getting active billings: $e');
+      AppLogger.debug('Error getting active billings: $e');
       return [];
     }
   }
@@ -200,7 +201,7 @@ class BillingService {
       overdue.sort((a, b) => a.nextBillingDate!.compareTo(b.nextBillingDate!));
       return overdue;
     } catch (e) {
-      print('Error getting overdue billings: $e');
+      AppLogger.debug('Error getting overdue billings: $e');
       return [];
     }
   }
@@ -218,7 +219,7 @@ class BillingService {
         'lastBilledAt': Timestamp.now(),
       });
     } catch (e) {
-      print('Error updating next billing date: $e');
+      AppLogger.debug('Error updating next billing date: $e');
       rethrow;
     }
   }
@@ -247,7 +248,7 @@ class BillingService {
         overdueBillingCount: overdueBillings.length,
       );
     } catch (e) {
-      print('Error getting billing summary: $e');
+      AppLogger.debug('Error getting billing summary: $e');
       return BillingSummary(
         totalBilled: 0,
         totalPaid: 0,
@@ -276,9 +277,9 @@ class BillingService {
         },
       );
 
-      print('✅ Payment reminder sent to $clientEmail for billing: $billingId');
+      AppLogger.debug('✅ Payment reminder sent to $clientEmail for billing: $billingId');
     } catch (e) {
-      print('❌ Error sending payment reminder: $e');
+      AppLogger.debug('❌ Error sending payment reminder: $e');
       rethrow;
     }
   }
@@ -307,9 +308,9 @@ class BillingService {
         },
       );
 
-      print('✅ Payment confirmation sent to $clientEmail');
+      AppLogger.debug('✅ Payment confirmation sent to $clientEmail');
     } catch (e) {
-      print('❌ Error sending payment confirmation: $e');
+      AppLogger.debug('❌ Error sending payment confirmation: $e');
       rethrow;
     }
   }
@@ -334,9 +335,9 @@ class BillingService {
         },
       );
 
-      print('✅ Billing ready notification sent to $clientEmail');
+      AppLogger.debug('✅ Billing ready notification sent to $clientEmail');
     } catch (e) {
-      print('❌ Error sending billing ready notification: $e');
+      AppLogger.debug('❌ Error sending billing ready notification: $e');
       rethrow;
     }
   }
@@ -365,9 +366,9 @@ class BillingService {
         },
       );
 
-      print('✅ Subscription update notification sent to $clientEmail');
+      AppLogger.debug('✅ Subscription update notification sent to $clientEmail');
     } catch (e) {
-      print('❌ Error sending subscription update notification: $e');
+      AppLogger.debug('❌ Error sending subscription update notification: $e');
       rethrow;
     }
   }
@@ -392,9 +393,9 @@ class BillingService {
         },
       );
 
-      print('✅ Payment failure notification sent to $clientEmail');
+      AppLogger.debug('✅ Payment failure notification sent to $clientEmail');
     } catch (e) {
-      print('❌ Error sending payment failure notification: $e');
+      AppLogger.debug('❌ Error sending payment failure notification: $e');
       rethrow;
     }
   }
@@ -415,7 +416,7 @@ class BillingService {
     try {
       await _firestore.collection(_collection).doc(billingId).delete();
     } catch (e) {
-      print('Error deleting billing: $e');
+      AppLogger.debug('Error deleting billing: $e');
       rethrow;
     }
   }
@@ -453,7 +454,7 @@ class BillingService {
 
       return transaction;
     } catch (e) {
-      print('Error creating payment transaction: $e');
+      AppLogger.debug('Error creating payment transaction: $e');
       rethrow;
     }
   }
@@ -470,7 +471,7 @@ class BillingService {
         'transactionRef': transactionRef,
       });
     } catch (e) {
-      print('Error completing payment transaction: $e');
+      AppLogger.debug('Error completing payment transaction: $e');
       rethrow;
     }
   }
@@ -486,7 +487,7 @@ class BillingService {
         'failureReason': failureReason,
       });
     } catch (e) {
-      print('Error failing payment transaction: $e');
+      AppLogger.debug('Error failing payment transaction: $e');
       rethrow;
     }
   }
@@ -503,7 +504,7 @@ class BillingService {
       }
       return null;
     } catch (e) {
-      print('Error getting transaction: $e');
+      AppLogger.debug('Error getting transaction: $e');
       return null;
     }
   }
@@ -580,9 +581,9 @@ class BillingService {
         },
       );
 
-      print('✅ Payment confirmation sent to $clientEmail');
+      AppLogger.debug('✅ Payment confirmation sent to $clientEmail');
     } catch (e) {
-      print('❌ Error sending payment confirmation: $e');
+      AppLogger.debug('❌ Error sending payment confirmation: $e');
     }
   }
 }

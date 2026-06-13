@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -307,11 +308,11 @@ class HearingService {
             }
           }
         } catch (e) {
-          print('⚠️ Failed to send hearing update email to client: $e');
+          AppLogger.debug('⚠️ Failed to send hearing update email to client: $e');
         }
       }
     } catch (e) {
-      print('⚠️ Hearing date updated but email notification failed: $e');
+      AppLogger.debug('⚠️ Hearing date updated but email notification failed: $e');
     }
   }
 
@@ -583,7 +584,7 @@ class HearingService {
     final message =
         'Your ${hearing.hearingType ?? 'hearing'} is on $hearingDateStr at ${hearing.courtName ?? 'the court'}. Please be prepared.';
 
-    print('📨 sendManualReminder called — clientId: $clientId, hearingId: ${hearing.hearingId}');
+    AppLogger.debug('📨 sendManualReminder called — clientId: $clientId, hearingId: ${hearing.hearingId}');
 
     bool pushQueued = false;
     try {
@@ -609,9 +610,9 @@ class HearingService {
         scheduledAt: DateTime.now(), // Immediate
       );
       pushQueued = true;
-      print('✅ Push notification queued for client: $clientId');
+      AppLogger.debug('✅ Push notification queued for client: $clientId');
     } catch (e) {
-      print('❌ Push notification failed: $e');
+      AppLogger.debug('❌ Push notification failed: $e');
     }
 
     // 3. Mark as reminder sent in the hearing document

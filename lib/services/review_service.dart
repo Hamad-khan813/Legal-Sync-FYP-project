@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:legal_sync/model/review_Model.dart';
 
@@ -214,7 +215,7 @@ class ReviewService {
         });
       }
     } catch (e) {
-      print('Error updating lawyer aggregate data: $e');
+      AppLogger.debug('Error updating lawyer aggregate data: $e');
     }
   }
 }

@@ -1,37 +1,119 @@
-rules_version='2'
-
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow authenticated users to read all collections
-    match /{collection}/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // Specific rules for lawyers collection
-    match /lawyers/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
-      allow delete: if request.auth != null;
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // Specific rules for clients collection
-    match /clients/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
-      allow delete: if request.auth != null;
+    function hasRole(role) {
+      return isAuthenticated() && (getUserData().role == role);
     }
 
-    // Specific rules for cases collection
-    match /cases/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
-      allow delete: if request.auth != null;
+    function isAdmin() {
+      // In this system, check if they are in the 'admins' collection or have the role
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        getUserData().role == 'admin'
+      );
     }
 
-    // Fallback for other collections
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Lawyers collection
+    match /lawyers/{lawyerId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && (request.auth.uid == lawyerId || isAdmin());
+    }
+
+    // Clients collection
+    match /clients/{clientId} {
+      allow read: if isAuthenticated() && (request.auth.uid == clientId || isAdmin() || hasRole('lawyer'));
+      allow write: if isAuthenticated() && (request.auth.uid == clientId || isAdmin());
+    }
+
+    // Cases collection
+    match /cases/{caseId} {
+      allow read: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Documents collection
+    match /documents/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        (resource.data.clientId == request.auth.uid && resource.data.isApprovedForClient == true) ||
+        isAdmin()
+      );
+      allow write: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // Chats collection
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if isAuthenticated() && (
+        resource.data.lawyerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+
+      match /messages/{messageId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/chats/$(chatId)).data.lawyerId == request.auth.uid ||
+          get(/databases/$(database)/documents/chats/$(chatId)).data.clientId == request.auth.uid ||
+          isAdmin()
+        );
+        allow write: if isAuthenticated() && (
+          request.auth.uid == request.resource.data.senderId ||
+          isAdmin()
+        );
+      }
+
+      match /typing/{userId} {
+         allow read, write: if isAuthenticated();
+      }
+    }
+
+    // Admins collection
+    match /admins/{adminId} {
+      allow read: if isAuthenticated() && (request.auth.uid == adminId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Notifications
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isAuthenticated(); // Allow services/others to create
+    }
+
+    // Fallback
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAdmin();
     }
   }
 }

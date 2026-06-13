@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../model/invoice_Model.dart';
@@ -107,7 +108,7 @@ class InvoiceStateNotifier
     try {
       await _service.updateInvoiceStatus(invoiceId, 'paid');
     } catch (e) {
-      print('Error marking invoice as paid: $e');
+      AppLogger.debug('Error marking invoice as paid: $e');
     }
   }
 
@@ -139,7 +140,7 @@ class InvoiceStateNotifier
       final invoice = await _service.getInvoiceById(invoiceId);
       return invoice?.pdfUrl;
     } catch (e) {
-      print('Error getting invoice PDF: $e');
+      AppLogger.debug('Error getting invoice PDF: $e');
       return null;
     }
   }

@@ -124,15 +124,20 @@ class ChatService {
   /// =========================
   /// REAL-TIME MESSAGE STREAM
   /// =========================
-  Stream<List<ChatMessage>> getMessages(String userId1, String userId2) {
+  Stream<List<ChatMessage>> getMessages(String userId1, String userId2, {int limit = 50, DocumentSnapshot? startAfter}) {
     final chatId = _getChatId(userId1, userId2);
 
-    return _messagesRef(chatId).snapshots().map((snapshot) {
+    Query query = _messagesRef(chatId).orderBy('sentAt', descending: true).limit(limit);
+    if (startAfter != null) {
+      query = query.startAfterDocument(startAfter);
+    }
+
+    return query.snapshots().map((snapshot) {
       final msgs = snapshot.docs
-          .map((doc) => ChatMessage.fromMap(doc.data(), doc.id))
+          .map((doc) => ChatMessage.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
-      msgs.sort((a, b) => a.sentAt.compareTo(b.sentAt)); // Oldest first
-      return msgs;
+      // Reverse because we fetch newest first for pagination, but UI might want oldest at top
+      return msgs.reversed.toList();
     });
   }
 
@@ -257,7 +262,7 @@ class ChatService {
   Stream<List<ChatMessage>> streamAllMessages() {
     return _db.collectionGroup('messages').snapshots().map((snapshot) {
       final docs = snapshot.docs
-          .map((doc) => ChatMessage.fromMap(doc.data(), doc.id))
+          .map((doc) => ChatMessage.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
       docs.sort((a, b) => b.sentAt.compareTo(a.sentAt)); // Newest first
       return docs;
@@ -299,7 +304,7 @@ class ChatService {
     if (doc == null) {
       return null;
     }
-    return ChatMessage.fromMap(doc.data(), doc.id);
+    return ChatMessage.fromMap(doc.data() as Map<String, dynamic>, doc.id);
   }
 
   Future<String> sendMessageModel(ChatMessage message) {

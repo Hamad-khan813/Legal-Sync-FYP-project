@@ -1,3 +1,4 @@
+import 'package:legal_sync/utils/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/audit_log_Model.dart';
 
@@ -41,7 +42,7 @@ class AuditLogService {
           .doc(logId)
           .set(auditLog.toJson());
     } catch (e) {
-      print('Error logging action: $e');
+      AppLogger.debug('Error logging action: $e');
       rethrow;
     }
   }
@@ -79,7 +80,7 @@ class AuditLogService {
           .doc(logId)
           .set(auditLog.toJson());
     } catch (e) {
-      print('Error logging failed action: $e');
+      AppLogger.debug('Error logging failed action: $e');
       rethrow;
     }
   }
@@ -102,7 +103,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting user logs: $e');
+      AppLogger.debug('Error getting user logs: $e');
       return [];
     }
   }
@@ -143,7 +144,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting resource logs: $e');
+      AppLogger.debug('Error getting resource logs: $e');
       return [];
     }
   }
@@ -186,7 +187,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting action logs: $e');
+      AppLogger.debug('Error getting action logs: $e');
       return [];
     }
   }
@@ -214,7 +215,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting logs by date range: $e');
+      AppLogger.debug('Error getting logs by date range: $e');
       return [];
     }
   }
@@ -234,7 +235,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting failed actions: $e');
+      AppLogger.debug('Error getting failed actions: $e');
       return [];
     }
   }
@@ -273,7 +274,7 @@ class AuditLogService {
       logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return logs;
     } catch (e) {
-      print('Error getting logs by role: $e');
+      AppLogger.debug('Error getting logs by role: $e');
       return [];
     }
   }
@@ -293,7 +294,7 @@ class AuditLogService {
           .map((entry) => entry.key)
           .toList();
     } catch (e) {
-      print('Error getting suspicious users: $e');
+      AppLogger.debug('Error getting suspicious users: $e');
       return [];
     }
   }
@@ -329,7 +330,7 @@ class AuditLogService {
         generatedAt: DateTime.now(),
       );
     } catch (e) {
-      print('Error generating report: $e');
+      AppLogger.debug('Error generating report: $e');
       rethrow;
     }
   }
@@ -348,9 +349,9 @@ class AuditLogService {
         await _firestore.collection(_collection).doc(doc.id).delete();
       }
 
-      print('Deleted ${snapshot.docs.length} old audit logs');
+      AppLogger.debug('Deleted ${snapshot.docs.length} old audit logs');
     } catch (e) {
-      print('Error deleting old logs: $e');
+      AppLogger.debug('Error deleting old logs: $e');
       rethrow;
     }
   }
