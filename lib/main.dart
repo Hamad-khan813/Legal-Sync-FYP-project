@@ -13,7 +13,7 @@ import 'utils/cache_manager.dart';
 import 'utils/security_manager.dart';
 import 'utils/analytics_manager.dart';
 import 'screens/splash_screen.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 import 'services/notification_service.dart';
 import 'widgets/notification_listener_wrapper.dart';
 
@@ -21,7 +21,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Load environment variables
   await dotenv.load(fileName: ".env");
 
@@ -31,11 +31,13 @@ void main() async {
 
   // Initialize Firebase
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
     // Register background message handler
     // FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    
+
     AppLogger.info('Firebase initialized successfully', tag: 'Startup');
     // Initialize Notification Service (FCM + Local Notifications)
     await NotificationService.initialize();
@@ -65,11 +67,7 @@ void main() async {
   AnalyticsManager.logEvent(AnalyticsEvent.appLaunched);
 
   // Run app with error boundary
-  runApp(
-    ErrorBoundary(
-      child: const ProviderScope(child: MyApp()),
-    ),
-  );
+  runApp(ErrorBoundary(child: const ProviderScope(child: MyApp())));
 }
 
 /// Error boundary widget to catch uncaught exceptions
@@ -113,7 +111,8 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeModeAsync = ref.watch(themeModeProvider);
     // Silently fall back to light until the provider resolves
-    final themeMode = themeModeAsync.whenData((v) => v).value ?? ThemeMode.light;
+    final themeMode =
+        themeModeAsync.whenData((v) => v).value ?? ThemeMode.light;
 
     return RealtimeNotificationListener(
       child: MaterialApp(
